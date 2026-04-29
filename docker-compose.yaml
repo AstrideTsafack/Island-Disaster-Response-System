@@ -1,0 +1,14 @@
+services:
+  control-center:
+    build:
+      context: ./components/control-center
+      dockerfile: Dockerfile
+    container_name: control-center
+    ports:
+      - "8080:8080"
+    networks:
+      - island
+
+networks:
+  island:
+    driver: bridge
