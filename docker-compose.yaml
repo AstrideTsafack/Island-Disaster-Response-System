@@ -7,8 +7,8 @@ services:
     ports:
       - "8080:8080"
     networks:
-      - island
+      - island-disaster-response
 
 networks:
-  island:
+  island-disaster-response:
     driver: bridge
