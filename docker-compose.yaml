@@ -7,8 +7,21 @@ services:
     ports:
       - "8080:8080"
     networks:
-      - island-disaster-response
+      - island-disaster-response-net
+
+  broker:
+    build:
+        context: ./components/broker
+        dockerfile: Dockerfile
+    container_name: broker
+    ports:
+      - "1883:1883"
+      - "9001:9001"        # Websockets fürs Dashboard
+    volumes:
+      - ./infra/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf
+    networks:
+      - island-disaster-response-net
 
 networks:
-  island-disaster-response:
+  island-disaster-response-net:
     driver: bridge
