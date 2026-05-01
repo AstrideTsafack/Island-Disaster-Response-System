@@ -8,19 +8,109 @@ services:
       - "8080:8080"
     networks:
       - island-disaster-response-net
+    restart: unless-stopped
 
-  broker:
+  mqtt-broker:
     build:
-        context: ./components/broker
-        dockerfile: Dockerfile
-    container_name: broker
+      context: ./components/mqtt-broker
+      dockerfile: Dockerfile
+    container_name: mqtt-broker
     ports:
-      - "1883:1883"
-      - "9001:9001"        # Websockets fürs Dashboard
+      - "1883:1883"         # Default mqtt port
+      - "9001:9001"        # Default mqtt port for websockets
     volumes:
+      - ./data:/mosquitto/data:rw
+      - ./log:/mosquitto/log:rw
       - ./infra/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf
     networks:
       - island-disaster-response-net
+    restart: unless-stopped
+
+  dashboard:
+    build:
+      context: ./components/dashboard
+      dockerfile: Dockerfile
+    container_name: dashboard
+    environment:
+      - CONTROL_CENTER_URL=http://control-center:8080
+    ports:
+      - "8501:8501"
+    depends_on:
+      - mqtt-broker
+      - control-center
+    networks:
+      - island-disaster-response-net
+    restart: unless-stopped
+
+  sensor-route:
+    build: ./components/sensor-route
+    depends_on:
+      - mqtt-broker
+    environment:
+      - MQTT_BROKER=mqtt-broker
+      - SENSOR_NAME=sensor-route
+    networks:
+      - island-disaster-response-net
+    restart: always
+
+  sensor-supply:
+    build: ./components/sensor-supply
+    depends_on:
+      - mqtt-broker
+    environment:
+      - MQTT_BROKER=mqtt-broker
+      - SENSOR_NAME=sensor-supply
+    networks:
+      - island-disaster-response-net
+    restart: always
+
+  sensor-water-1:
+    build: ./components/sensor-water-1
+    environment:
+      - SENSOR_ID=water-1
+      - SENSOR_NAME=sensor-water-1
+      - MQTT_BROKER=mqtt-broker
+      - SENSOR_TYPE=water-level
+      - SENSOR_LAT=5
+      - SENSOR_LON=8
+      - WATER_LEVEL_BASE=270
+      - WATER_LEVEL_AMPLITUDE=15
+      - SAMPLE_INTERVAL_SEC=2
+      - CONTROL_CENTER_HOST=mqtt-broker
+      - MQTT_BROKER_PORT
+      - LOG_LEVEL=info
+    depends_on:
+      - control-centre:
+          condition: service_healthy
+      - mqtt-broker:
+        condition: service_started
+    networks:
+      - island-disaster-response-net
+    restart: always
+
+  sensor-water-2:
+    build: ./components/sensor-water-2
+    environment:
+      - SENSOR_ID=water-2
+      - SENSOR_NAME=sensor-water-2
+      - MQTT_BROKER=mqtt-broker
+      - SENSOR_TYPE=water-level
+      - SENSOR_LAT=15
+      - SENSOR_LON=15
+      - WATER_LEVEL_BASE=370            #kritischer Pegel
+      - WATER_LEVEL_AMPLITUDE=20
+      - SAMPLE_INTERVAL_SEC=2
+      - CONTROL_CENTER_HOST=mqtt-broker
+      - MQTT_BROKER_PORT
+      - LOG_LEVEL=info
+    depends_on:
+      - control-centre:
+          condition: service_healthy
+      - mqtt-broker:
+        condition: service_started
+    networks:
+      - island-disaster-response-net
+    restart: always
 
 networks:
   island-disaster-response-net:

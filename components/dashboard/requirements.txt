@@ -1,0 +1,15 @@
+# Disaster Island Dashboard — Streamlit
+#
+# streamlit          : the dashboard framework
+# paho-mqtt          : MQTT client (subscribes to live updates)
+# pandas             : tabular displays
+# - folium          : interactive Leaflet maps
+# - streamlit-folium: Streamlit binding for folium
+#
+streamlit>=1.36.0,<2.0.0
+paho-mqtt>=2.1.0,<3.0.0
+pandas>=2.2.0,<3.0.0
+folium>=0.17.0,<1.0.0
+streamlit-folium>=0.20.0,<1.0.0
+requests
+plotly

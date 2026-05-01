@@ -28,3 +28,20 @@ Teilprozesse in einem Container ist nicht zulässig.
 ```
 $git clone https://code.fbi.h-da.de/stvidaqui/island-response-system.git
 ```
+
+Komponente Übersicht
+components/
+├── control-centre/      ← Server, REST-API, Register, später RPC-Client
+├── camera-person/       ← simuliert Personenerkennung
+├── camera-route/        ← simuliert Routenerkennung
+├── dashboard/           ← Streamlit, liest GET-Endpunkte + MQTT
+├── sensor-gateway/      ← MQTT-Subscriber, normalisiert, generiert Alerts
+├── sensor-supply/       ← misst Supply level in Prozent, publiziert auf MQTT
+├── sensor-water/        ← misst Water-level(Pegelstand) in cm
+├── vehicle-boat/        ← Boot, RPC-Server, MQTT
+├── vehicle-drone/       ← Einsatzdrohne, RPC-Server, MQTT, Mutex
+├── vehicle-rescue/      ← LKW-rescue, RPC-Server, MQTT, Mutex
+├── vehicle-repair/      ← Rover-Repair, RPC-Server, MQTT, Mutex
+├── vehicle-supply/      ← Rover-Supply, RPC-Server, MQTT, Mutex
+├── charging-station/    ← Ladestation, MQTT-Status
+└── warehouse/           ← Lager, MQTT-Bestand
