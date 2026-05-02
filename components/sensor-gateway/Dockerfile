@@ -1,5 +1,7 @@
-FROM python:3.12-slim
+FROM python:3.13-slim
 LABEL authors="vilrosedaquiado"
+
+ENV PYTHONUNBUFFERED=1
 
 WORKDIR /app
 
@@ -17,4 +19,4 @@ WORKDIR /app/src
 COPY . .
 
 # Startbefehl 
-CMD ["python", "-m", "app.main"]
+CMD ["python","-m", "main"]

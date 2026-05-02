@@ -1,6 +1,8 @@
 FROM python:3.13-slim
 LABEL authors="vilrosedaquiado"
 
+ENV PYTHONUNBUFFERED=1
+
 WORKDIR /app
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -17,4 +19,4 @@ WORKDIR /app/src
 
 EXPOSE 8000
 
-CMD ["python", "-u", "main.py"]
+CMD ["python","-m", "main.py"]

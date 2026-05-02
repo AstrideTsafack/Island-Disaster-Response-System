@@ -1,4 +1,6 @@
-FROM python:3.12-slim
+FROM python:3.13-slim
+
+ENV PYTHONUNBUFFERED=1
 
 WORKDIR /app
 
@@ -15,4 +17,4 @@ COPY . .
 WORKDIR /app/src
 
 # Startbefehl 
-CMD ["python", "-m", "app.main"]
+CMD ["python","-m", "main"]

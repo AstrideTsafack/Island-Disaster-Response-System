@@ -1,0 +1,10 @@
+# Disaster Island Dashboard
+#
+# pandas             : tabular displays
+# numpy               : ndarrays
+# - plotly          : interactive Leaflet maps
+#
+#
+pandas>=2.2.0,<3.0.0
+numpy
+plotly
