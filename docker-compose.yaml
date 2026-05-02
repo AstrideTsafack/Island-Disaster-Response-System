@@ -3,9 +3,19 @@ services:
     build:
       context: ./components/control-center
       dockerfile: Dockerfile
+    volumes:
+      - ./components/control-center/src:/app/src
+    env_file:
+      - .env
     container_name: control-center
     ports:
       - "8080:8080"
+    healthcheck:
+      test: [ "CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/', timeout=2)" ]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
     networks:
       - island-disaster-response-net
     restart: unless-stopped
@@ -76,13 +86,13 @@ services:
       - WATER_LEVEL_BASE=270
       - WATER_LEVEL_AMPLITUDE=15
       - SAMPLE_INTERVAL_SEC=2
-      - CONTROL_CENTER_HOST=mqtt-broker
-      - MQTT_BROKER_PORT
+      - CONTROL_CENTER_HOST=control-center
+      - MQTT_BROKER_PORT=1883
       - LOG_LEVEL=info
     depends_on:
-      - control-centre:
-          condition: service_healthy
-      - mqtt-broker:
+      control-center:
+          condition: service_started
+      mqtt-broker:
         condition: service_started
     networks:
       - island-disaster-response-net
@@ -100,14 +110,14 @@ services:
       - WATER_LEVEL_BASE=370            #kritischer Pegel
       - WATER_LEVEL_AMPLITUDE=20
       - SAMPLE_INTERVAL_SEC=2
-      - CONTROL_CENTER_HOST=mqtt-broker
-      - MQTT_BROKER_PORT
+      - CONTROL_CENTER_HOST=control-center
+      - MQTT_BROKER_PORT=1883
       - LOG_LEVEL=info
     depends_on:
-      - control-centre:
-          condition: service_healthy
-      - mqtt-broker:
-        condition: service_started
+      control-center:
+          condition: service_started
+      mqtt-broker:
+          condition: service_started
     networks:
       - island-disaster-response-net
     restart: always
