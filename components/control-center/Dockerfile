@@ -1,4 +1,7 @@
-FROM python:3.11-slim
+FROM python:3.13-slim
+LABEL authors="vilrosedaquiado"
+
+ENV PYTHONUNBUFFERED=1
 
 WORKDIR /app
 
@@ -16,4 +19,4 @@ WORKDIR /app/src
 
 EXPOSE 8000
 
-CMD ["python", "-u", "main.py"]
+CMD ["python","-m", "main"]

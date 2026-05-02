@@ -3,9 +3,19 @@ services:
     build:
       context: ./components/control-center
       dockerfile: Dockerfile
+    volumes:
+      - ./components/control-center/src:/app/src
+    env_file:
+      - .env
     container_name: control-center
     ports:
       - "8080:8080"
+    healthcheck:
+      test: [ "CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/', timeout=2)" ]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
     networks:
       - island-disaster-response-net
     restart: unless-stopped
@@ -42,13 +52,41 @@ services:
       - island-disaster-response-net
     restart: unless-stopped
 
-  sensor-route:
-    build: ./components/sensor-route
+  dashboard-raw:
+    build:
+      context: ./components/dashboard-raw
+      dockerfile: Dockerfile
+    container_name: dashboard-raw
+    environment:
+      - CONTROL_CENTER_URL=http://control-center:8080
+    ports:
+      - "3000:3000"
     depends_on:
       - mqtt-broker
+      - control-center
+    networks:
+      - island-disaster-response-net
+    restart: unless-stopped
+
+  sensor-route:
+    build: ./components/sensor-route
     environment:
+      - SENSOR_ID=sensor-route-1
+      - SENSOR_NAME=sensor-supply-1
+      - CONTROL_CENTER_HOST=control-center
+      - CONTROL_CENTER_URL=http://control-center:8080
       - MQTT_BROKER=mqtt-broker
-      - SENSOR_NAME=sensor-route
+      - SENSOR_TYPE=route
+      - SENSOR_LAT=15
+      - SENSOR_LON=15
+      - SAMPLE_INTERVAL_SEC=2
+      - MQTT_BROKER_PORT=1883
+      - LOG_LEVEL=info
+    depends_on:
+      control-center:
+        condition: service_started
+      mqtt-broker:
+        condition: service_started
     networks:
       - island-disaster-response-net
     restart: always
@@ -58,8 +96,19 @@ services:
     depends_on:
       - mqtt-broker
     environment:
+      - SENSOR_ID=supply-1
+      - SENSOR_NAME=sensor-supply-1
+      - CONTROL_CENTER_HOST=control-center
+      - CONTROL_CENTER_URL=http://control-center:8080
       - MQTT_BROKER=mqtt-broker
-      - SENSOR_NAME=sensor-supply
+      - SENSOR_TYPE=supply-level
+      - SENSOR_LAT=15
+      - SENSOR_LON=15
+      - SUPPLY_LEVEL_BASE=30           #critical supply level in percent
+      - SUPPLY_LEVEL_AMPLITUDE=20
+      - SAMPLE_INTERVAL_SEC=2
+      - MQTT_BROKER_PORT=1883
+      - LOG_LEVEL=info
     networks:
       - island-disaster-response-net
     restart: always
@@ -69,6 +118,8 @@ services:
     environment:
       - SENSOR_ID=water-1
       - SENSOR_NAME=sensor-water-1
+      - CONTROL_CENTER_HOST=control-center
+      - CONTROL_CENTER_URL=http://control-center:8080
       - MQTT_BROKER=mqtt-broker
       - SENSOR_TYPE=water-level
       - SENSOR_LAT=5
@@ -76,13 +127,12 @@ services:
       - WATER_LEVEL_BASE=270
       - WATER_LEVEL_AMPLITUDE=15
       - SAMPLE_INTERVAL_SEC=2
-      - CONTROL_CENTER_HOST=mqtt-broker
-      - MQTT_BROKER_PORT
+      - MQTT_BROKER_PORT=1883
       - LOG_LEVEL=info
     depends_on:
-      - control-centre:
-          condition: service_healthy
-      - mqtt-broker:
+      control-center:
+          condition: service_started
+      mqtt-broker:
         condition: service_started
     networks:
       - island-disaster-response-net
@@ -93,6 +143,8 @@ services:
     environment:
       - SENSOR_ID=water-2
       - SENSOR_NAME=sensor-water-2
+      - CONTROL_CENTER_HOST=control-center
+      - CONTROL_CENTER_URL=http://control-center:8080
       - MQTT_BROKER=mqtt-broker
       - SENSOR_TYPE=water-level
       - SENSOR_LAT=15
@@ -100,13 +152,199 @@ services:
       - WATER_LEVEL_BASE=370            #kritischer Pegel
       - WATER_LEVEL_AMPLITUDE=20
       - SAMPLE_INTERVAL_SEC=2
-      - CONTROL_CENTER_HOST=mqtt-broker
-      - MQTT_BROKER_PORT
+      - MQTT_BROKER_PORT=1883
       - LOG_LEVEL=info
     depends_on:
-      - control-centre:
-          condition: service_healthy
-      - mqtt-broker:
+      control-center:
+          condition: service_started
+      mqtt-broker:
+          condition: service_started
+    networks:
+      - island-disaster-response-net
+    restart: always
+
+
+  camera-person-1:
+    build: ./components/camera-person
+    environment:
+      - CAMERA_ID=camera-person-1
+      - CAMERA_NAME=camera-person-1
+      - CONTROL_CENTER_HOST=control-center
+      - CONTROL_CENTER_URL=http://control-center:8080
+      - MQTT_BROKER=mqtt-broker
+      - SENSOR_TYPE=supply-level
+      - CAMERA_LAT=15
+      - CAMERA_LON=15
+      - CAMERA_CONFIDENCE_LEVEL_BASE=30           #critical supply level in percent
+      - CAMERA_LEVEL_AMPLITUDE=20
+      - SAMPLE_INTERVAL_SEC=2
+      - MQTT_BROKER_PORT=1883
+      - LOG_LEVEL=info
+    depends_on:
+      control-center:
+        condition: service_started
+      mqtt-broker:
+        condition: service_started
+    networks:
+      - island-disaster-response-net
+    restart: always
+
+  charging-station-1:
+    build: ./components/charging-station-1
+    environment:
+      - STATION_ID=charging-station-1
+      - STATION_NAME=charging-station-1
+      - CONTROL_CENTER_HOST=control-center
+      - CONTROL_CENTER_URL=http://control-center:8080
+      - MQTT_BROKER=mqtt-broker
+      - STATION_LAT=15
+      - STATION_LON=15
+      - STATION_LEVEL_BASE=0
+      - SAMPLE_INTERVAL_SEC=2
+      - MQTT_BROKER_PORT=1883
+      - LOG_LEVEL=info
+    depends_on:
+      control-center:
+        condition: service_started
+      mqtt-broker:
+        condition: service_started
+    networks:
+      - island-disaster-response-net
+    restart: always
+
+  charging-station-2:
+    build: ./components/charging-station-2
+    environment:
+      - STATION_ID=charging-station-2
+      - STATION_NAME=charging-station-2
+      - CONTROL_CENTER_HOST=control-center
+      - CONTROL_CENTER_URL=http://control-center:8080
+      - MQTT_BROKER=mqtt-broker
+      - STATION_LAT=5
+      - STATION_LON=5
+      - STATION_LEVEL_BASE=0
+      - SAMPLE_INTERVAL_SEC=2
+      - MQTT_BROKER_PORT=1883
+      - LOG_LEVEL=info
+    depends_on:
+      control-center:
+        condition: service_started
+      mqtt-broker:
+        condition: service_started
+    networks:
+      - island-disaster-response-net
+    restart: always
+
+  vehicle-drone:
+    build: ./components/vehicle-drone
+    environment:
+      - VEHICLE_ID=vehicle-drone
+      - VEHICLE_NAME=drone
+      - VEHICLE_TYPE=drone
+      - CONTROL_CENTER_HOST=control-center
+      - CONTROL_CENTER_URL=http://control-center:8080
+      - MQTT_BROKER=mqtt-broker
+      - STATION_LAT=5
+      - STATION_LON=5
+      - SAMPLE_INTERVAL_SEC=2
+      - MQTT_BROKER_PORT=1883
+      - LOG_LEVEL=info
+    depends_on:
+      control-center:
+        condition: service_started
+      mqtt-broker:
+        condition: service_started
+    networks:
+      - island-disaster-response-net
+    restart: always
+
+  vehicle-boat:
+    build: ./components/vehicle-boat
+    environment:
+      - VEHICLE_ID=vehicle-boat
+      - VEHICLE_NAME=boat
+      - VEHICLE_TYPE=boat
+      - CONTROL_CENTER_HOST=control-center
+      - CONTROL_CENTER_URL=http://control-center:8080
+      - MQTT_BROKER=mqtt-broker
+      - STATION_LAT=5
+      - STATION_LON=5
+      - SAMPLE_INTERVAL_SEC=2
+      - MQTT_BROKER_PORT=1883
+      - LOG_LEVEL=info
+    depends_on:
+      control-center:
+        condition: service_started
+      mqtt-broker:
+        condition: service_started
+    networks:
+      - island-disaster-response-net
+    restart: always
+
+  vehicle-rescue:
+    build: ./components/vehicle-rescue
+    environment:
+      - VEHICLE_ID=vehicle-rescue
+      - VEHICLE_NAME=rescue
+      - VEHICLE_TYPE=rover
+      - CONTROL_CENTER_HOST=control-center
+      - CONTROL_CENTER_URL=http://control-center:8080
+      - MQTT_BROKER=mqtt-broker
+      - STATION_LAT=5
+      - STATION_LON=5
+      - SAMPLE_INTERVAL_SEC=2
+      - MQTT_BROKER_PORT=1883
+      - LOG_LEVEL=info
+    depends_on:
+      control-center:
+        condition: service_started
+      mqtt-broker:
+        condition: service_started
+    networks:
+      - island-disaster-response-net
+    restart: always
+
+  vehicle-repair:
+    build: ./components/vehicle-repair
+    environment:
+      - VEHICLE_ID=vehicle-repair
+      - VEHICLE_NAME=repair
+      - VEHICLE_TYPE=rover
+      - CONTROL_CENTER_HOST=control-center
+      - CONTROL_CENTER_URL=http://control-center:8080
+      - MQTT_BROKER=mqtt-broker
+      - STATION_LAT=5
+      - STATION_LON=5
+      - SAMPLE_INTERVAL_SEC=2
+      - MQTT_BROKER_PORT=1883
+      - LOG_LEVEL=info
+    depends_on:
+      control-center:
+        condition: service_started
+      mqtt-broker:
+        condition: service_started
+    networks:
+      - island-disaster-response-net
+    restart: always
+
+  vehicle-supply:
+    build: ./components/vehicle-supply
+    environment:
+      - VEHICLE_ID=vehicle-supply
+      - VEHICLE_NAME=supply
+      - VEHICLE_TYPE=rover
+      - CONTROL_CENTER_HOST=control-center
+      - CONTROL_CENTER_URL=http://control-center:8080
+      - MQTT_BROKER=mqtt-broker
+      - STATION_LAT=5
+      - STATION_LON=5
+      - SAMPLE_INTERVAL_SEC=2
+      - MQTT_BROKER_PORT=1883
+      - LOG_LEVEL=info
+    depends_on:
+      control-center:
+        condition: service_started
+      mqtt-broker:
         condition: service_started
     networks:
       - island-disaster-response-net
