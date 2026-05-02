@@ -1,4 +1,20 @@
-FROM ubuntu:latest
+FROM python:3.13-slim
 LABEL authors="vilrosedaquiado"
 
-ENTRYPOINT ["top", "-b"]
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    iputils-ping curl dnsutils && \
+    rm -rf /var/lib/apt/lists/*
+
+COPY requirements.txt .
+
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY . .
+
+WORKDIR /app/src
+
+EXPOSE 8000
+
+CMD ["python", "-u", "main.py"]

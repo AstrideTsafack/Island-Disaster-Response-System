@@ -1,11 +1,11 @@
-FROM python:3.12-slim
+FROM python:3.13-slim
+LABEL authors="vilrosedaquiado"
 
 WORKDIR /app
 
-# Systemabhängigkeiten (optional)
-RUN apt-get update && apt-get install -y \
-    build-essential \
- && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    iputils-ping curl dnsutils && \
+    rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt .
 
@@ -13,5 +13,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
-# Startbefehl 
-CMD ["python", "-m", "app.main"]
+WORKDIR /app/src
+
+EXPOSE 8000
+
+CMD ["python", "-u", "main.py"]
