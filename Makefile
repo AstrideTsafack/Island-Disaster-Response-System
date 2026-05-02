@@ -5,3 +5,4 @@ build: ; docker compose build
 test:  ; ./tests/scripts/run-all.sh
 logs:  ; docker compose logs -f
 clean: ; docker system prune -f
+stop: ; docker compose stop
