@@ -1,6 +1,6 @@
 
 """
-Leitstelle — Hauptprogramm.
+Control Center (Leitstelle) as Main control unit.
 Manueller HTTP-Server über TCP-Sockets, ohne externe HTTP-Frameworks.
 """
 import socket
@@ -58,4 +58,4 @@ def send_dashboard_content() -> None:
     return {}
 
 if __name__ == "__main__":
-    main()
+   main()
