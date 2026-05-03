@@ -87,7 +87,8 @@ curl -v http://localhost:8080/  ## control-center
 
 
 ## Manually Test dashboard  container from dashboard control-center
-docker compose exec control-center curl -v http://control-center:8501/
+docker compose exec control-center curl -v http://dashboard:8501/
+docker compose exec control-center curl -v http://dashboard-raw:3000/
 
 ## Test dashboard from local host
 curl -v http://localhost:8501/  ## dashboard with Streamlit
