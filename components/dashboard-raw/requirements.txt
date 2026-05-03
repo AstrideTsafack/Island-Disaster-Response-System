@@ -1,9 +1,9 @@
 # Disaster Island Dashboard
 #
 # pandas             : tabular displays
-# numpy               : ndarrays
-# - plotly          : interactive Leaflet maps
-#
+# numpy              : ndarrays
+# plotly             : interactive Leaflet maps
+# pydantic           : Automatic data validation, typing and structure
 #
 pandas>=2.2.0,<3.0.0
 numpy
