@@ -5,6 +5,7 @@ services:
       dockerfile: Dockerfile
     volumes:
       - ./components/control-center/src:/app/src
+      - ./data/control-center:/var/lib/control-center
     env_file:
       - .env
     container_name: control-center
@@ -353,3 +354,6 @@ services:
 networks:
   island-disaster-response-net:
     driver: bridge
+
+volumes:
+  registry-data:
