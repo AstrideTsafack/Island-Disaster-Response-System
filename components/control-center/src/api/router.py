@@ -2,7 +2,7 @@ from handler.camera import register_camera
 
 def route_request(method: str, path: str, body:str) -> tuple[int, dict]:
     """
-    Router HTTP Requests to respective API endpoints handler
+    Routes HTTP Requests to appropriate API endpoints handler
     :param method:
     :param path:
     :param body:
