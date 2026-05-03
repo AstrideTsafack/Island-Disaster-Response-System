@@ -31,17 +31,63 @@ $git clone https://code.fbi.h-da.de/stvidaqui/island-response-system.git
 
 Komponente Übersicht
 components/
-├── control-centre/      ← Server, REST-API, Register, später RPC-Client
-├── camera-person/       ← simuliert Personenerkennung
-├── camera-route/        ← simuliert Routenerkennung
-├── dashboard/           ← Streamlit, liest GET-Endpunkte + MQTT
-├── sensor-gateway/      ← MQTT-Subscriber, normalisiert, generiert Alerts
-├── sensor-supply/       ← misst Supply level in Prozent, publiziert auf MQTT
-├── sensor-water/        ← misst Water-level(Pegelstand) in cm
-├── vehicle-boat/        ← Boot, RPC-Server, MQTT
-├── vehicle-drone/       ← Einsatzdrohne, RPC-Server, MQTT, Mutex
-├── vehicle-rescue/      ← LKW-rescue, RPC-Server, MQTT, Mutex
-├── vehicle-repair/      ← Rover-Repair, RPC-Server, MQTT, Mutex
-├── vehicle-supply/      ← Rover-Supply, RPC-Server, MQTT, Mutex
-├── charging-station/    ← Ladestation, MQTT-Status
-└── warehouse/           ← Lager, MQTT-Bestand
+    ├── control-centre/      ← Server, REST-API, Register, later RPC-Client
+    ├── camera-person/       ← simulates person detection
+    ├── camera-route/        ← simulates person detection
+    ├── charging-station-1/  ← Charging station 1, MQTT-Status
+    ├── charging-station-2/  ← Charging station 2, MQTT-Status
+    ├── dashboard/           ← Streamlit, read GET-Endpunkte + Browser content generation (incase allowed)
+    ├── dashboard-raw/       ← No Streamlit, read GET-Endpunkte + Browser content generation (if streamlit not allowed)
+    ├── sensor-gateway/      ← MQTT-Subscriber, normalize, generate alerts
+    ├── sensor-supply/       ← measure Supply level in percentage, publishes to MQTT
+    ├── sensor-water-1/      ← measure Water-level(Pegelstand) in cm
+    ├── sensor-water-2/      ← measure Water-level(Pegelstand) in cm
+    ├── vehicle-boat/        ← Boat, RPC-Server, MQTT
+    ├── vehicle-drone/       ← Drone, RPC-Server, MQTT, Mutex
+    ├── vehicle-rescue/      ← LKW-rescue, RPC-Server, MQTT, Mutex
+    ├── vehicle-repair/      ← Rover-Repair, RPC-Server, MQTT, Mutex
+    ├── vehicle-supply/      ← Rover-Supply, RPC-Server, MQTT, Mutex
+ 
+config/
+data/
+docs/     
+     ├── decisions/      ← Architecture Decision Record
+infra/
+log/
+test/
+.env
+.gitignore
+docker-compose.yaml
+Makefile
+README.md
+
+
+## Start Docker Engine/ Docker Desktop
+
+## Start the build of images and run the containers
+$ make up
+
+## Stop containers (Without removing containers)
+$ make stop
+
+## Stop and remove containers
+$ make down
+
+## Build and run single service
+$ docker compose up --build <service-name>
+
+## Show docker compose logs (shows if container is build and running correctly)
+docker compose logs <service-name>
+
+## Manually Test control-center container from dashboard
+docker compose exec dashboard curl -v http://control-center:8080/
+
+## Test control-center from local host
+curl -v http://localhost:8080/  ## control-center
+
+
+## Manually Test dashboard  container from dashboard control-center
+docker compose exec control-center curl -v http://control-center:8501/
+
+## Test dashboard from local host
+curl -v http://localhost:8501/  ## dashboard with Streamlit
