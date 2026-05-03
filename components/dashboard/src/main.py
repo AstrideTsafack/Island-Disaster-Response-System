@@ -2,6 +2,9 @@ import pandas as pd
 import numpy as np
 import plotly.express as px
 import streamlit as st
+CONTROL_CENTER_HOST = os.environ.get("CONTROL_CENTERL_HOST", "control-center")
+CONTROL_CENTER_PORT = int(os.environ.get("CONTROL_CENTERL_PORT", "8080"))
+
 
 st.set_page_config(page_title="Real-time Island Disaster Response and Monitoring Dashboard",
                    page_icon="", layout="wide", initial_sidebar_state="expanded")

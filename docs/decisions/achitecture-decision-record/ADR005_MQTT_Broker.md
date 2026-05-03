@@ -1,17 +1,17 @@
 # ADR-005: MQTT Broker
 
-## Wichtigkeit
-Pflicht
+## Importance
+compulsory
 
 ## Status
-Akzeptiert
+accepted
 
-## Kontext
+## Context
 D
 
-## Entscheidung:
+## Decision:
 
 
-## Begründung
+## Justification
 
-## Konsequenzen
+## Consequences
