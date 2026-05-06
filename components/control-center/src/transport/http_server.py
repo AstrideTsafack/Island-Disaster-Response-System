@@ -3,7 +3,13 @@ import socket
 import json
 import threading
 
+from models.response import Response
 
+from transport.http_parser import parse_raw_request
+
+from api.router import route_request
+
+HANDLERS = {} ## Enroll handlers for the router
 
 def serve() -> None:
     # Create a listening socker - the server`s "phone line" that`s always on waiting for calls
@@ -31,31 +37,41 @@ def serve() -> None:
         threads.append(thread)
         print(threads)
 
+    # handle incoming
+    handle_http_request(client_socket, addr)
 
 
-def handle_http_request(client_sock: socket, addr: str) -> tuple[str, str, str, str]:
-    recvd_data = b""
+
+def handle_http_request(client_sock: socket, addr: str) :
+    """
+    Handling received HTTP request
+    :param client_sock:
+    :param addr:
+    :return:
+    """
+    # receive bytes - read until end of headers
+    recvd = b""
     try:
         # read until the end of the HTTP/1.1 headers
-        while b"\r\n\r\n" not in recvd_data:
+        while b"\r\n\r\n" not in recvd:
             chunk = client_sock.recv(4096) # 4096 buffer size for memory allocation
             if not chunk:
                 return None # client closed the connection
-            recvd_data += chunk
+            recvd += chunk
 
-        print("Received HTTP request headers", recvd_data[:200])
+        header_bytes, separator, body_bytes = recvd.partition(b"\r\n\r\n")
 
-        body = b"OK"
+        # Parse received bytes  from client -> Request instance as return value
+        request = parse_raw_request(header_bytes.decode(), body_bytes)
 
-        response= (
-                b"HTTP/1.1 200 OK\r\n"
-                 b"content-type: application/json\r\n"
-                 b"Content-Length: " + str(len(body)).encode() + b"\r\n" # use encode() to concatenate bytes with string
-                b"Connection: close\r\n"                
-                b"\r\n"
-                + body
-        )
-        client_sock.sendall(response)
+        # Dispatch -> Response as return
+        status_response, body_response = route_request(request)
+
+        # Generate a response in bytes
+        response_bytes = generate_bytes_response(response)
+
+        # Send response to the client
+        client_sock.sendall(response_bytes)
 
     except Exception as e:
         print(f"Error handling request from {addr}: {e}")
@@ -64,53 +80,22 @@ def handle_http_request(client_sock: socket, addr: str) -> tuple[str, str, str, 
         client_sock.close()
 
 
-def handle_post_request(client_sock: socket, addr: str) -> tuple[str, str, str, str]:
-    """
-    Handle a POST request
-    :param client_sock:
-    :param addr:
-    :return:
-    """
-def parse_request(raw):
-    pass
-
-
-def generate_response_post(request) -> bytes:
+def generate_bytes_response(response: Response) -> bytes:
     """
     Generate a response to client`s POST request
-    :return: json
+    :return: bytes
     """
-    pass
+    status_response = response.status
+    body_response = json.dumps(response.message).encode()
 
-def generate_response_get(request) -> bytes:
-    """
-    Generate a response to client`s POST request
-    :return: json
-    """
-    pass
+    reason = {200: "OK", 201: "Created", 404: "Not Found", 500: "Internal Server Error"}.get(status_response, "OK")
 
-def generate_response_get(request) -> bytes:
-    """
-    Generate a response to client`s POST request
-    :return: json
-    """
-    pass
+    response = (
+            b"HTTP/1.1" + status_response.encode() +b"\r\n"
+            b"content-type: application/json\r\n"
+            b"Content-Length: " + str(len(body_response)).encode() + b"\r\n"  # use encode() to concatenate bytes with string
+            b"Connection: close\r\n"
+            b"\r\n"
+            + body_response
+    )
 
-
-def generate_dashboard_data() -> bytes:
-    """
-
-    :return:
-    """
-
-    # raw data from sensors or cameras or vehicles in dictionary object
-    raw_data = {
-        "n": "val"
-    }
-    # serialize the dict object: Object -> String( JSON)
-    serialized_data = json.dumps(raw_data)
-
-    # convert to bytes object to be able to transport over TCP
-    bytes_data = serialized_data.encode()
-
-    return bytes_data
