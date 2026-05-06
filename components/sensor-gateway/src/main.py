@@ -1,16 +1,23 @@
-# This is a sample Python script.
+import collections
 
-# Press ⌃R to execute it or replace it with your code.
-# Press Double ⇧ to search everywhere for classes, files, tool windows, actions, and settings.
+# Im sensor-gateway
+recent_water_levels = collections.deque(maxlen=60)
 
+def on_water_level_message(client, userdata, msg):
+   """
+    In-Memory-Buffer in Gateway for water-sensor data small history
+   :param client:
+   :param userdata:
+   :param msg:
+   :return:
+   """
+   payload = json.loads(msg.payload)
+   recent_water_levels.append({
+        "value": payload["value_cm"],
+        "timestamp": payload["timestamp"]
+    })
 
-def print_hi(name):
-    # Use a breakpoint in the code line below to debug your script.
-    print(f'Hi, {name}')  # Press ⌘F8 to toggle the breakpoint.
-
-
+# TODO: water_level_alert: Sensor publishes value -> Gateway check the threshold -> if necessary Alarm-Topic
 # Press the green button in the gutter to run the script.
 if __name__ == '__main__':
-    print_hi('PyCharm')
-
-# See PyCharm help at https://www.jetbrains.com/help/pycharm/
+   on_water_level_message("client", "userdata",  "msg");

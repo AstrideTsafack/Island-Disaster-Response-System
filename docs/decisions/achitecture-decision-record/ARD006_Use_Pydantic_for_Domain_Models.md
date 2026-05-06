@@ -24,7 +24,8 @@ We will adopt Pydantic as the primary mechanism for defining and validation doma
 All request and response will be defined using BaseModel.
 
 ## Justification
-
+Choose this approach since we are using API endpoints, external data that needed to be parsed
+and we need JSON serialization
 ## Consequences
 
 Positive
