@@ -1,2 +1,5 @@
-def register_camera(body: str) -> tuple[int, dict[str,str]]:
-    pass
+from models.response import Response
+
+
+def handle_request(method: str, path: str, body=None) -> Response :
+    pas
