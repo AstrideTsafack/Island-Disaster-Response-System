@@ -7,4 +7,5 @@ def register_route(prefix: str, handler: Callable) -> None:
 
 
 def get_route(prefix: str) -> Callable:
-    return HANDLERS[path]
+    handler = HANDLERS[prefix]
+    return handler
